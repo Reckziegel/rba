@@ -1,0 +1,26 @@
+Package: rba
+Type: Package
+Title: Robust Bayesian Allocation
+Version: 0.1.0
+Author: Bernardo Reckziegel
+Maintainer: Bernardo Reckziegel <bernardo_cse@hotmail.com>
+Description: Robust Bayesian Allocation with elliptical uncertainty for 
+    a normal-inverse Wishart market distribution.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Suggests:
+    ROI.plugin.ecos,
+    ROI.plugin.osqp,
+    testthat
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0
+Imports: 
+    assertthat (>= 0.2.1),
+    cli (>= 3.6.6),
+    dplyr (>= 1.2.1),
+    mvtnorm (>= 1.4.2),
+    quadprog (>= 1.5.8),
+    rlang (>= 1.3.0),
+    ROI (>= 1.0.2),
+    tibble (>= 3.3.1),
+    vctrs (>= 0.7.3)
