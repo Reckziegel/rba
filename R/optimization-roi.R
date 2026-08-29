@@ -1377,3 +1377,77 @@ rba_roi_solution <- function(
     type = type
   )
 }
+
+rba_build_roi_quadratic_maximum_return_problem <- function(
+    compiled,
+    expected_returns
+) {
+  roi_base <- rba_build_roi_base(
+    compiled
+  )
+
+  rba_validate_roi_expected_returns(
+    compiled = compiled,
+    expected_returns = expected_returns
+  )
+
+  objective <- rba_build_roi_quadratic_return_objective(
+    compiled = compiled,
+    expected_returns = expected_returns
+  )
+
+  op <- ROI::OP(
+    objective = objective,
+    constraints = roi_base$constraints,
+    bounds = roi_base$bounds,
+    maximum = TRUE
+  )
+
+  list(
+    op = op,
+    variables = roi_base$variables,
+    metadata = c(
+      roi_base$metadata,
+      list(
+        task = "maximum_decision_return",
+        target = NULL,
+        problem_type = "quadratic_program"
+      )
+    )
+  )
+}
+
+
+rba_build_roi_quadratic_return_objective <- function(
+    compiled,
+    expected_returns
+) {
+  n_variables <- compiled$metadata$n_variables
+  weight_indices <- rba_roi_weight_indices(
+    compiled
+  )
+
+  variable_names <- rba_roi_variable_names(
+    compiled
+  )
+
+  quadratic <- matrix(
+    0,
+    nrow = n_variables,
+    ncol = n_variables
+  )
+
+  linear <- numeric(
+    n_variables
+  )
+
+  linear[weight_indices] <- unname(
+    expected_returns
+  )
+
+  ROI::Q_objective(
+    Q = quadratic,
+    L = linear,
+    names = variable_names
+  )
+}

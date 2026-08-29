@@ -8,6 +8,8 @@ Description: Robust Bayesian Allocation with elliptical uncertainty for
     a normal-inverse Wishart market distribution.
 License: MIT + file LICENSE
 Encoding: UTF-8
+Depends: 
+    R (>= 4.1.0)
 Suggests:
     ROI.plugin.ecos,
     ROI.plugin.osqp,

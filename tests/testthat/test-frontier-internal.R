@@ -2018,8 +2018,9 @@ test_that("non-optimal minimum-risk result is a structural failure", {
 })
 
 
-test_that("maximum-return builder dispatches sample to LP", {
+test_that("maximum-return builder dispatches sample to quadratic formulation", {
   fit <- make_frontier_fit()
+
   robustness <- make_frontier_robustness(
     fit
   )
@@ -2043,7 +2044,12 @@ test_that("maximum-return builder dispatches sample to LP", {
 
   expect_identical(
     problem$metadata$problem_type,
-    "linear_program"
+    "quadratic_program"
+  )
+
+  expect_s3_class(
+    ROI::objective(problem$op),
+    "Q_objective"
   )
 
   expect_null(
@@ -2058,8 +2064,9 @@ test_that("maximum-return builder dispatches sample to LP", {
 })
 
 
-test_that("maximum-return builder dispatches Bayesian to LP", {
+test_that("maximum-return builder dispatches Bayesian to quadratic formulation", {
   fit <- make_frontier_fit()
+
   robustness <- make_frontier_robustness(
     fit
   )
@@ -2083,7 +2090,12 @@ test_that("maximum-return builder dispatches Bayesian to LP", {
 
   expect_identical(
     problem$metadata$problem_type,
-    "linear_program"
+    "quadratic_program"
+  )
+
+  expect_s3_class(
+    ROI::objective(problem$op),
+    "Q_objective"
   )
 
   expect_null(

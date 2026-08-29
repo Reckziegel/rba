@@ -3220,3 +3220,181 @@ test_that("weights cannot be extracted from non-optimal solutions", {
     class = "rba_solver_nonoptimal"
   )
 })
+
+test_that("quadratic maximum-return builder has zero Hessian", {
+  asset_names <- c(
+    "asset_a",
+    "asset_b"
+  )
+
+  constraints <- rba_constraints(
+    assets = asset_names,
+    fully_invested = TRUE,
+    long_only = TRUE
+  )
+
+  compiled <- rba_compile_constraints(
+    constraints
+  )
+
+  expected_returns <- c(
+    asset_a = 0.05,
+    asset_b = 0.08
+  )
+
+  problem <- rba_build_roi_quadratic_maximum_return_problem(
+    compiled = compiled,
+    expected_returns = expected_returns
+  )
+
+  expect_s3_class(
+    problem$op,
+    "OP"
+  )
+
+  expect_s3_class(
+    ROI::objective(problem$op),
+    "Q_objective"
+  )
+
+  expect_true(
+    ROI::maximum(problem$op)
+  )
+
+  expect_identical(
+    problem$metadata$task,
+    "maximum_decision_return"
+  )
+
+  expect_identical(
+    problem$metadata$problem_type,
+    "quadratic_program"
+  )
+
+  expect_null(
+    problem$metadata$target
+  )
+
+  objective <- ROI::as.Q_objective(
+    ROI::objective(problem$op)
+  )
+
+  actual_terms <- terms(
+    objective
+  )
+
+  expected_objective <- ROI::Q_objective(
+    Q = matrix(
+      0,
+      nrow = 2L,
+      ncol = 2L
+    ),
+    L = unname(
+      expected_returns
+    ),
+    names = asset_names
+  )
+
+  expected_terms <- terms(
+    expected_objective
+  )
+
+  expect_true(
+    ROI::equal(
+      actual_terms$Q,
+      expected_terms$Q
+    )
+  )
+
+  expect_true(
+    ROI::equal(
+      actual_terms$L,
+      expected_terms$L
+    )
+  )
+
+  expect_identical(
+    actual_terms$names,
+    expected_terms$names
+  )
+})
+
+test_that("quadratic maximum return leaves turnover auxiliaries unpenalized", {
+  asset_names <- c(
+    "asset_a",
+    "asset_b"
+  )
+
+  constraints <- rba_constraints(
+    assets = asset_names,
+    fully_invested = TRUE,
+    long_only = TRUE,
+    reference_weights = c(
+      asset_a = 0.60,
+      asset_b = 0.40
+    ),
+    turnover_limit = 0.20
+  )
+
+  compiled <- rba_compile_constraints(
+    constraints
+  )
+
+  expected_returns <- c(
+    asset_a = 0.05,
+    asset_b = 0.08
+  )
+
+  problem <- rba_build_roi_quadratic_maximum_return_problem(
+    compiled = compiled,
+    expected_returns = expected_returns
+  )
+
+  actual_objective <- ROI::as.Q_objective(
+    ROI::objective(problem$op)
+  )
+
+  expected_objective <- ROI::Q_objective(
+    Q = matrix(
+      0,
+      nrow = 4L,
+      ncol = 4L
+    ),
+    L = c(
+      0.05,
+      0.08,
+      0,
+      0
+    ),
+    names = names(
+      compiled$lower
+    )
+  )
+
+  actual_terms <- terms(
+    actual_objective
+  )
+
+  expected_terms <- terms(
+    expected_objective
+  )
+
+  expect_true(
+    ROI::equal(
+      actual_terms$Q,
+      expected_terms$Q
+    )
+  )
+
+  expect_true(
+    ROI::equal(
+      actual_terms$L,
+      expected_terms$L
+    )
+  )
+
+  expect_identical(
+    actual_terms$names,
+    expected_terms$names
+  )
+})

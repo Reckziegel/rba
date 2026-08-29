@@ -783,7 +783,7 @@ rba_frontier_maximum_return_problem <- function(
 
   if (identical(family, "mean_variance")) {
     return(
-      rba_build_roi_maximum_return_problem(
+      rba_build_roi_quadratic_maximum_return_problem(
         compiled = compiled,
         expected_returns = specification$expected_returns
       )

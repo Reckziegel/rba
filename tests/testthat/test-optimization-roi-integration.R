@@ -562,3 +562,72 @@ test_that("ECOS solves robust frontier point with target constraint", {
     0.08 - 1e-6
   )
 })
+
+test_that("OSQP solves zero-Hessian maximum-return QP", {
+  skip_if_rba_roi_solver_unavailable(
+    package = "ROI.plugin.osqp",
+    solver = "osqp"
+  )
+
+  asset_names <- c(
+    "asset_a",
+    "asset_b"
+  )
+
+  constraints <- rba_constraints(
+    assets = asset_names,
+    fully_invested = TRUE,
+    long_only = TRUE
+  )
+
+  compiled <- rba_compile_constraints(
+    constraints
+  )
+
+  expected_returns <- c(
+    asset_a = 0.05,
+    asset_b = 0.08
+  )
+
+  problem <- rba_build_roi_quadratic_maximum_return_problem(
+    compiled = compiled,
+    expected_returns = expected_returns
+  )
+
+  result <- suppress_known_osqp_deprecation(
+    rba_solve_roi_problem(
+      problem = problem,
+      solver = "osqp",
+      control = list(
+        abs_tol = 1e-8,
+        rel_tol = 1e-8,
+        verbose = FALSE
+      )
+    )
+  )
+
+  weights <- rba_extract_roi_weights(
+    result = result,
+    problem = problem
+  )
+
+  expect_identical(
+    result$status,
+    "optimal"
+  )
+
+  expect_equal(
+    weights,
+    c(
+      asset_a = 0,
+      asset_b = 1
+    ),
+    tolerance = 1e-6
+  )
+
+  expect_equal(
+    result$objective_value,
+    0.08,
+    tolerance = 1e-6
+  )
+})
